@@ -351,10 +351,21 @@ div:has(>button){max-width:100%}
         var cur=parseInt(localStorage.getItem('clock-randmin')||'0',10)||0;
         var wrap=document.createElement('span');
         wrap.style.cssText='display:flex;align-items:center;gap:8px';
-        wrap.innerHTML='<input id="rand-min" type="number" min="0" max="999" value="'+cur+'" style="width:64px;padding:6px 8px;border-radius:999px;border:1px solid rgba(255,255,255,.35);background:rgba(255,255,255,.18);color:#fff;text-align:center;font-size:13px;outline:none"><span style="opacity:.85">分钟</span><button id="rand-ok" style="padding:6px 14px;border-radius:999px;border:1px solid rgba(255,255,255,.35);background:rgba(255,255,255,.85);color:#223;font-size:13px;cursor:pointer">确认</button>';
+        wrap.innerHTML='<button id="rand-toggle" style="padding:6px 12px;border-radius:999px;border:1px solid rgba(255,255,255,.35);background:'+(cur>0?'rgba(120,255,170,.85);color:#123':'rgba(255,255,255,.18);color:#fff')+';font-size:13px;cursor:pointer">'+(cur>0?'开':'关')+'</button><input id="rand-min" type="number" min="0" max="999" value="'+cur+'" style="width:64px;padding:6px 8px;border-radius:999px;border:1px solid rgba(255,255,255,.35);background:rgba(255,255,255,.18);color:#fff;text-align:center;font-size:13px;outline:none"><span style="opacity:.85">分钟</span><button id="rand-ok" style="padding:6px 14px;border-radius:999px;border:1px solid rgba(255,255,255,.35);background:rgba(255,255,255,.85);color:#223;font-size:13px;cursor:pointer">确认</button>';
         seg.replaceWith(wrap);
+        var tog=wrap.querySelector('#rand-toggle');
+        tog.onclick=function(){
+          var on=tog.textContent==='开';
+          tog.textContent=on?'关':'开';
+          tog.style.background=on?'rgba(255,255,255,.18)':'rgba(120,255,170,.85)';
+          tog.style.color=on?'#fff':'#123';
+          wrap.querySelector('#rand-min').disabled=on;
+          wrap.querySelector('#rand-min').style.opacity=on?'.4':'1';
+        };
+        if(cur<=0){wrap.querySelector('#rand-min').disabled=true;wrap.querySelector('#rand-min').style.opacity='.4';if(!wrap.querySelector('#rand-min').value||wrap.querySelector('#rand-min').value==='0')wrap.querySelector('#rand-min').value='30'}
         wrap.querySelector('#rand-ok').onclick=function(){
           var v=parseInt(wrap.querySelector('#rand-min').value,10);
+          if(tog.textContent==='关')v=0;
           if(isNaN(v)||v<0)v=0; if(v>999)v=999;
           localStorage.setItem('clock-randmin',String(v));
           location.reload();
@@ -373,5 +384,13 @@ div:has(>button){max-width:100%}
   new MutationObserver(function(){replaceRand();fixDigits()}).observe(document.body,{childList:true,subtree:true});
   replaceRand();fixDigits();
 })();
+</script>
+<script>
+document.addEventListener('keydown',function(e){
+  if(e.key==='Escape'&&localStorage.getItem('clock-esc')!=='exit'){
+    if(document.fullscreenElement)document.exitFullscreen();
+    try{window.resizeTo(Math.round(screen.availWidth*0.7),Math.round(screen.availHeight*0.7));window.moveTo(Math.round(screen.availWidth*0.15),Math.round(screen.availHeight*0.15))}catch(_){}
+  }
+},true);
 </script>
 </body></html>
