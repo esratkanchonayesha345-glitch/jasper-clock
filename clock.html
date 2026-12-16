@@ -337,4 +337,41 @@ div:has(>button){max-width:100%}
 .lg-segmented[style*='--lg-tabs: 4']{--lg-tab-width:75px !important}
 
 </style>
+<script>
+(function(){
+  // 随机壁纸改为输入框
+  function replaceRand(){
+    document.querySelectorAll('div').forEach(function(d){
+      if(d.dataset.randDone)return;
+      var t=d.textContent;
+      if(t.indexOf('随机壁纸')===0&&t.indexOf('45分')>0&&d.children.length>=1){
+        d.dataset.randDone='1';
+        var seg=d.querySelector('.lg-segmented');
+        if(!seg)return;
+        var cur=parseInt(localStorage.getItem('clock-randmin')||'0',10)||0;
+        var wrap=document.createElement('span');
+        wrap.style.cssText='display:flex;align-items:center;gap:8px';
+        wrap.innerHTML='<input id="rand-min" type="number" min="0" max="999" value="'+cur+'" style="width:64px;padding:6px 8px;border-radius:999px;border:1px solid rgba(255,255,255,.35);background:rgba(255,255,255,.18);color:#fff;text-align:center;font-size:13px;outline:none"><span style="opacity:.85">分钟</span><button id="rand-ok" style="padding:6px 14px;border-radius:999px;border:1px solid rgba(255,255,255,.35);background:rgba(255,255,255,.85);color:#223;font-size:13px;cursor:pointer">确认</button>';
+        seg.replaceWith(wrap);
+        wrap.querySelector('#rand-ok').onclick=function(){
+          var v=parseInt(wrap.querySelector('#rand-min').value,10);
+          if(isNaN(v)||v<0)v=0; if(v>999)v=999;
+          localStorage.setItem('clock-randmin',String(v));
+          location.reload();
+        };
+      }
+    });
+  }
+  // 数字防切边
+  function fixDigits(){
+    document.querySelectorAll('span').forEach(function(e){
+      if(e.children.length===0&&/^[0-9:]$/.test(e.textContent.trim())){
+        e.style.padding='0 0.16em';e.style.margin='0 -0.16em';
+      }
+    });
+  }
+  new MutationObserver(function(){replaceRand();fixDigits()}).observe(document.body,{childList:true,subtree:true});
+  replaceRand();fixDigits();
+})();
+</script>
 </body></html>
